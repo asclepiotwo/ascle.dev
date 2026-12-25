@@ -1,0 +1,114 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  status?: string;
+  primaryCtaLabel: string;
+  primaryCtaHref: string;
+  secondaryCtaLabel: string;
+  secondaryCtaHref: string;
+}
+
+const {
+  eyebrow,
+  title,
+  subtitle,
+  status,
+  primaryCtaLabel,
+  primaryCtaHref,
+  secondaryCtaLabel,
+  secondaryCtaHref,
+} = Astro.props;
+
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+---
+
+<section id="top" class="hero">
+  <div class="container">
+    <div class="hero-meta">
+      <span class="hero-eyebrow mono">{eyebrow}</span>
+      {
+        status && status.trim().length > 0 && (
+          <span class="hero-status status-badge">
+            <span class="status-dot" data-status="activo" aria-hidden="true" />
+            <span>{status}</span>
+          </span>
+        )
+      }
+    </div>
+
+    <h1 class="hero-title">{title}</h1>
+    <p class="hero-subtitle">{subtitle}</p>
+
+    <div class="hero-actions">
+      <a
+        href={primaryCtaHref}
+        class="btn btn-primary"
+        target={isExternal(primaryCtaHref) ? '_blank' : undefined}
+        rel={isExternal(primaryCtaHref) ? 'noopener noreferrer' : undefined}
+      >
+        <span>{primaryCtaLabel}</span>
+        {isExternal(primaryCtaHref) && <span class="mono" aria-hidden="true">↗</span>}
+      </a>
+      <a
+        href={secondaryCtaHref}
+        class="btn btn-secondary"
+        target={isExternal(secondaryCtaHref) ? '_blank' : undefined}
+        rel={isExternal(secondaryCtaHref) ? 'noopener noreferrer' : undefined}
+      >
+        <span>{secondaryCtaLabel}</span>
+        {isExternal(secondaryCtaHref) && <span class="mono" aria-hidden="true">↗</span>}
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: 4.25rem 3rem;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.8125rem;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+
+  .hero-title {
+    font-size: clamp(1.85rem, 4vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--text-primary);
+    margin-bottom: 0.9rem;
+  }
+
+  .hero-subtitle {
+    max-width: 58ch;
+    font-size: clamp(1rem, 2vw, 1.125rem);
+    line-height: 1.55;
+    color: var(--text-secondary);
+    margin-bottom: 1.75rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 640px) {
+    .hero {
+      padding-block: 3rem 2.25rem;
+    }
+  }
+</style>

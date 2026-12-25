@@ -1,0 +1,214 @@
+---
+interface Props {
+  slug: string;
+  title: string;
+  tagline: string;
+  summary: string;
+  status: 'activo' | 'en-desarrollo' | 'archivado';
+  spotlight?: boolean;
+  stack: string[];
+  repoUrl?: string;
+  liveUrl?: string;
+  spotlightBadge: string;
+  sourceLabel: string;
+  liveLabel: string;
+  statusLabels: {
+    activo: string;
+    'en-desarrollo': string;
+    archivado: string;
+  };
+}
+
+const {
+  slug,
+  title,
+  tagline,
+  summary,
+  status,
+  spotlight = false,
+  stack,
+  repoUrl,
+  liveUrl,
+  spotlightBadge,
+  sourceLabel,
+  liveLabel,
+  statusLabels,
+} = Astro.props;
+---
+
+<article class:list={['project-card', { 'project-card--spotlight': spotlight }]} data-project={slug}>
+  <div class="card-top">
+    <div class="card-heading">
+      {spotlight && <span class="spotlight-badge mono">{spotlightBadge}</span>}
+      <h3 class="card-title">{title}</h3>
+    </div>
+
+    <span class="status-badge">
+      <span class="status-dot" data-status={status} aria-hidden="true"></span>
+      <span>{statusLabels[status]}</span>
+    </span>
+  </div>
+
+  <p class="card-tagline">{tagline}</p>
+  <p class="card-summary">{summary}</p>
+
+  <div class="card-footer">
+    {
+      stack.length > 0 && (
+        <ul class="tag-list" aria-label={`Tecnologías de ${title}`}>
+          {stack.map((item) => (
+            <li class="tag">{item}</li>
+          ))}
+        </ul>
+      )
+    }
+
+    {
+      (liveUrl || repoUrl) && (
+        <div class="card-links">
+          {liveUrl && (
+            <a
+              href={liveUrl}
+              class="card-link card-link--primary mono"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>{liveLabel}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          )}
+          {repoUrl && (
+            <a
+              href={repoUrl}
+              class="card-link mono"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>{sourceLabel}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.35rem;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: border-color var(--transition);
+  }
+
+  .project-card:hover {
+    border-color: var(--border-hover);
+  }
+
+  .project-card--spotlight {
+    padding: 1.6rem;
+    border-color: var(--accent-border);
+    background-image: linear-gradient(
+      180deg,
+      var(--accent-soft) 0%,
+      transparent 65%
+    );
+  }
+
+  .project-card--spotlight:hover {
+    border-color: var(--accent);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .card-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .spotlight-badge {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background-color: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+    padding: 0.12rem 0.55rem;
+  }
+
+  .card-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+  }
+
+  .project-card--spotlight .card-title {
+    font-size: 1.25rem;
+  }
+
+  .card-tagline {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.45;
+  }
+
+  .card-summary {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .card-footer {
+    margin-top: auto;
+    padding-top: 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .card-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    transition: color var(--transition);
+  }
+
+  .card-link:hover {
+    color: var(--text-primary);
+  }
+
+  .card-link--primary {
+    color: var(--accent);
+  }
+
+  .card-link--primary:hover {
+    color: var(--accent-hover);
+  }
+</style>

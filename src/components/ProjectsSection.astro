@@ -1,0 +1,111 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+  sectionTitle: string;
+  spotlightBadge: string;
+  sourceLabel: string;
+  liveLabel: string;
+  statusLabels: {
+    activo: string;
+    'en-desarrollo': string;
+    archivado: string;
+  };
+  projects: CollectionEntry<'projects'>[];
+}
+
+const {
+  sectionTitle,
+  spotlightBadge,
+  sourceLabel,
+  liveLabel,
+  statusLabels,
+  projects,
+} = Astro.props;
+
+const sorted = [...projects]
+  .filter((project) => project.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const spotlightProjects = sorted.filter((project) => project.data.spotlight);
+const gridProjects = sorted.filter((project) => !project.data.spotlight);
+---
+
+<section id="proyectos" class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-index" aria-hidden="true">01</span>
+      <h2 class="section-title">{sectionTitle}</h2>
+    </div>
+
+    {
+      spotlightProjects.length > 0 && (
+        <div class="spotlight-stack">
+          {spotlightProjects.map((project) => (
+            <ProjectCard
+              slug={project.id}
+              title={project.data.title}
+              tagline={project.data.tagline}
+              summary={project.data.summary}
+              status={project.data.status}
+              spotlight={true}
+              stack={project.data.stack}
+              repoUrl={project.data.repoUrl}
+              liveUrl={project.data.liveUrl}
+              spotlightBadge={spotlightBadge}
+              sourceLabel={sourceLabel}
+              liveLabel={liveLabel}
+              statusLabels={statusLabels}
+            />
+          ))}
+        </div>
+      )
+    }
+
+    {
+      gridProjects.length > 0 && (
+        <div class="projects-grid">
+          {gridProjects.map((project) => (
+            <ProjectCard
+              slug={project.id}
+              title={project.data.title}
+              tagline={project.data.tagline}
+              summary={project.data.summary}
+              status={project.data.status}
+              spotlight={false}
+              stack={project.data.stack}
+              repoUrl={project.data.repoUrl}
+              liveUrl={project.data.liveUrl}
+              spotlightBadge={spotlightBadge}
+              sourceLabel={sourceLabel}
+              liveLabel={liveLabel}
+              statusLabels={statusLabels}
+            />
+          ))}
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .spotlight-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (max-width: 720px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,113 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import ProjectsSection from '../components/ProjectsSection.astro';
+import ContactSection from '../components/ContactSection.astro';
+import Footer from '../components/Footer.astro';
+import DebugConsole from '../components/DebugConsole.astro';
+
+const settingsEntry = await getEntry('site', 'settings');
+const heroEntry = await getEntry('hero', 'hero');
+const contactEntry = await getEntry('contact', 'contact');
+const projects = await getCollection('projects');
+
+if (!settingsEntry || !heroEntry || !contactEntry) {
+  throw new Error('Faltan archivos de contenido requeridos en src/content/.');
+}
+
+const settings = settingsEntry.data;
+const hero = heroEntry.data;
+const contact = contactEntry.data;
+
+const statusLabels = {
+  activo: settings.labels.statusActive,
+  'en-desarrollo': settings.labels.statusDev,
+  archivado: settings.labels.statusArchived,
+};
+
+const sortedFeaturedProjects = [...projects]
+  .filter((project) => project.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const consoleProjects = sortedFeaturedProjects.map((project) => ({
+  title: project.data.title,
+  tagline: project.data.tagline,
+  status: statusLabels[project.data.status],
+  url: project.data.liveUrl ?? project.data.repoUrl,
+}));
+
+const consoleLinks = [
+  ...contact.links,
+  ...(contact.showEmail && contact.email
+    ? [{ label: 'Email', handle: contact.email, url: `mailto:${contact.email}` }]
+    : []),
+];
+---
+
+<BaseLayout title={settings.siteTitle} description={settings.siteDescription}>
+  <Header
+    brand={settings.brand}
+    navProjects={settings.nav.projects}
+    navContact={settings.nav.contact}
+    toggleThemeLabel={settings.labels.toggleTheme}
+  />
+
+  <main>
+    <Hero
+      eyebrow={hero.eyebrow}
+      title={hero.title}
+      subtitle={hero.subtitle}
+      status={hero.status}
+      primaryCtaLabel={hero.primaryCtaLabel}
+      primaryCtaHref={hero.primaryCtaHref}
+      secondaryCtaLabel={hero.secondaryCtaLabel}
+      secondaryCtaHref={hero.secondaryCtaHref}
+    />
+
+    <ProjectsSection
+      sectionTitle={settings.sectionTitles.projects}
+      spotlightBadge={settings.sectionTitles.spotlightBadge}
+      sourceLabel={settings.labels.sourceCode}
+      liveLabel={settings.labels.liveDemo}
+      statusLabels={statusLabels}
+      projects={projects}
+    />
+
+    <ContactSection
+      stackTitle={settings.sectionTitles.stack}
+      contactTitle={settings.sectionTitles.contact}
+      stack={contact.stack}
+      links={contact.links}
+      showEmail={contact.showEmail}
+      email={contact.email}
+      copyLabel={settings.labels.copyEmail}
+      copiedLabel={settings.labels.copiedEmail}
+    />
+  </main>
+
+  <Footer footerNote={settings.labels.footerNote} />
+
+  <DebugConsole
+    triggerLabel={settings.console.triggerLabel}
+    closeLabel={settings.console.closeLabel}
+    welcome={settings.console.welcome}
+    prompt={settings.console.prompt}
+    whoami={settings.console.whoami}
+    placeholder={settings.console.placeholder}
+    unknownCommand={settings.console.unknownCommand}
+    themeSwitched={settings.console.themeSwitched}
+    helpLines={settings.console.helpLines}
+    projects={consoleProjects}
+    links={consoleLinks}
+  />
+
+  <script>
+    import { initThemeToggle } from '../scripts/theme';
+    import { initDebugConsole } from '../scripts/console';
+
+    initThemeToggle();
+    initDebugConsole();
+  </script>
+</BaseLayout>
