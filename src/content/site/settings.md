@@ -1,6 +1,6 @@
 ---
-siteTitle: "ascle.dev — Javier (asclepiotwo)"
-siteDescription: "Desarrollo herramientas con IA, sistemas de bajo nivel y software open source."
+siteTitle: "Javier (asclepiotwo) — ascle.dev | EducAI y AndariumX"
+siteDescription: "Portfolio técnico de Javier (asclepiotwo): creador de EducAI, AndariumX (Android 17 en iOS), NeOS Core y MiniGPT-ES Studio."
 brand: "ascle.dev"
 nav:
   projects: "Proyectos"

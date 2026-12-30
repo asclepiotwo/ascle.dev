@@ -1,4 +1,5 @@
 ---
+import { getEntry } from 'astro:content';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/tokens.css';
@@ -11,7 +12,41 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+const siteURL = Astro.site ? new URL('/', Astro.site).href : 'https://ascle.dev/';
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+
+const settingsEntry = await getEntry('site', 'settings');
+const contactEntry = await getEntry('contact', 'contact');
+
+const githubUrl = contactEntry?.data.links.find(
+  (link) => link.label.toLowerCase() === 'github',
+)?.url;
+const sameAs = githubUrl ? [githubUrl] : [];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${siteURL}#person`,
+      name: 'Javier',
+      alternateName: 'asclepiotwo',
+      url: siteURL,
+      ...(sameAs.length > 0 ? { sameAs } : {}),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteURL}#website`,
+      name: settingsEntry?.data.brand ?? 'ascle.dev',
+      description: settingsEntry?.data.siteDescription ?? description,
+      url: siteURL,
+      inLanguage: 'es',
+      author: {
+        '@id': `${siteURL}#person`,
+      },
+    },
+  ],
+};
 ---
 
 <!doctype html>
@@ -32,6 +67,12 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(structuredData)}
+    />
 
     <script is:inline>
       (() => {
